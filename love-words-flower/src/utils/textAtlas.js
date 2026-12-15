@@ -1,6 +1,4 @@
-// Renders every "I love you" phrase once into a single texture atlas.
-// The browser's own text shaper does the work, so Devanagari conjuncts, Bengali,
-// Tamil, Thai, Khmer, Nastaliq Urdu and joined Arabic all render correctly.
+// Renders the flower text into a texture atlas using the browser's text shaping.
 import * as THREE from 'three'
 
 const FONT_PX = 84

@@ -19,7 +19,7 @@ Dev-only URL helpers: `?seek=18&pause` freezes a moment, and `&view=radius,azimu
 
 ```
 src/
-  App.jsx                         defines the flower text and initializes the scene
+  App.jsx                         loads the text and initializes the scene
   components/
     Experience.jsx                scene, lights, fog, post-processing, master timeline
     TypographyFlower.jsx          all sentences: one instanced geometry, 2 draw calls
@@ -29,7 +29,7 @@ src/
   animations/growthTimeline.js    the 30 s GSAP timeline (flower + camera in one)
   shaders/wordShaders.js          flight, assembly, unfolding, bending, growth, sway, lighting
   utils/
-    languageData.json             original translations used by the font builder
+    languageData.json             flower text used by the animation and font builder
     petalCoordinates.js           invisible guides: stem, leaves, sepals, 72 phyllotaxis petals, spiral centre
     typographyPlacement.js        lays sentences end-to-end along guide lines, packs GPU attributes
     textAtlas.js / fonts.js       shaped multilingual glyph atlas from subsetted Noto fonts

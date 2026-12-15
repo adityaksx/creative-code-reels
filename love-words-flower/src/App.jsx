@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import flowerText from './utils/languageData.json'
 import { loadFonts } from './utils/fonts'
 import { buildAtlas } from './utils/textAtlas'
 import { buildFlower } from './utils/petalCoordinates'
 import Experience from './components/Experience'
-
-const flowerText = [{ lang: 'English', text: 'aditya', font: 'latin' }]
 
 // The flower text is the only text on screen.
 // (Press R to replay the growth.)
