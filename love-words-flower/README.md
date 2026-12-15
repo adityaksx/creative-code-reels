@@ -2,6 +2,8 @@
 
 The original bloom spells “aditya” in English and the 22 Indian Eighth Schedule languages. Drag to orbit it and pinch or scroll to zoom. The customizer starts with a built-in “I love you” preset. Enter or paste translations for custom phrases, or use the original phrase by itself. Choose the languages, text, caption, background color, and colors of the petals, center, leaves, stem, and sepals.
 
+Open **Music** to play the bundled “Damask Garden” instrumental or choose an MP3 from your device. MP3s play locally. Shared links open with the default track available.
+
 The flower is built from shaped text quads on parametric surfaces. React Three Fiber and Three.js render those quads in two passes. The browser shapes each phrase into a texture atlas. GSAP animates the growth.
 
 ## Run

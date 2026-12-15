@@ -7,6 +7,7 @@ import { buildFlower, DAMASK_COLORS } from './utils/petalCoordinates'
 import { entriesForRose, presetTranslations, roseRequest } from './utils/roseDraft'
 import Experience from './components/Experience'
 import CustomizeRose from './components/CustomizeRose'
+import RoseMusic from './components/RoseMusic'
 
 const homeDescription = 'A rose made from “aditya” in 23 languages.'
 const home = { entries: flowerText, colors: DAMASK_COLORS, preset: true }
@@ -136,6 +137,7 @@ export default function App() {
           <button type="button" className="secondary" onClick={() => setSkip((value) => value + 1)}>Skip to bloom</button>
           <button type="button" className="secondary" aria-pressed={rotating} onClick={() => setRotating((value) => !value)}>Auto-rotate</button>
           <button type="button" className="secondary" onClick={() => setReset((value) => value + 1)}>Reset view</button>
+          <RoseMusic />
         </div>
         <p>Drag to rotate · Scroll or pinch to zoom</p>
       </footer>}
