@@ -8,8 +8,19 @@ import { entriesForRose, presetTranslations, roseRequest } from './utils/roseDra
 import Experience from './components/Experience'
 import CustomizeRose from './components/CustomizeRose'
 
-const homeDescription = 'A Damask rose made of “aditya” in English and 22 Indian languages.'
+const homeDescription = 'A rose made from “aditya” in 23 languages.'
 const home = { entries: flowerText, colors: DAMASK_COLORS, preset: true }
+
+function backgroundStyle(background) {
+  if (!background || !/^#[\da-f]{6}$/i.test(background)) return undefined
+  const channels = background.slice(1).match(/../g).map((pair) => {
+    const value = Number.parseInt(pair, 16) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  const [red, green, blue] = channels
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+  return { '--page-background': background, '--page-ink': luminance < 0.179 ? '#fff' : '#000' }
+}
 
 class SceneBoundary extends Component {
   state = { failed: false }
@@ -104,10 +115,10 @@ export default function App() {
     const preset = presetTranslations()
     return { entries, colors: custom.colors, preset: custom.codes.every((code) => custom.translations[code] === preset[code]) }
   }, [custom, roseId])
-  const description = custom?.name ? `${custom.name}’s rose` : custom ? 'Your custom rose preview' : roseId ? '' : homeDescription
+  const description = custom?.caption || (custom?.name ? `${custom.name}’s rose` : custom ? 'Your custom rose preview' : roseId ? '' : homeDescription)
 
   return (
-    <main className="rose-page">
+    <main className="rose-page" style={backgroundStyle(custom?.background)}>
       <header className="site-header">
         <div><h1>Apna Damask Rose</h1>{description && <p dir="auto">{description}</p>}</div>
         <button type="button" onClick={() => dialog.current.showModal()}>Customize</button>

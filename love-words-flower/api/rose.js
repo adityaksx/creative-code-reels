@@ -1,5 +1,5 @@
-import { createHash, randomUUID } from 'node:crypto'
-import { cleanText, colorKeys, languageByCode, lifetime, roseIdPattern } from '../shared/rose.mjs'
+import { createHash, randomBytes } from 'node:crypto'
+import { cleanText, colorKeys, languageByCode, lifetime, roseIdPattern, shortRoseIdPattern } from '../shared/rose.mjs'
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -59,6 +59,14 @@ function validateCodes(value) {
 async function publish(req, body) {
   const name = cleanText(body.name, 48)
   const text = cleanText(body.text, 80)
+  const caption = cleanText(body.caption, 120)
+  const background = body.background
+  if (body.caption !== undefined && (typeof body.caption !== 'string' || body.caption.length > 120)) {
+    throw new RequestError(400, 'Use a caption of up to 120 characters.')
+  }
+  if (background !== undefined && (typeof background !== 'string' || !/^#[\da-f]{6}$/i.test(background))) {
+    throw new RequestError(400, 'Choose a valid background color.')
+  }
   const codes = validateCodes(body.codes)
   const colors = Object.fromEntries(colorKeys.map((key) => [key, body.colors?.[key]]))
   const translations = Object.fromEntries(codes.map((code) => [code, cleanText(body.translations?.[code], 150)]))
@@ -68,14 +76,34 @@ async function publish(req, body) {
   }
   await limit(req, 'publish', 8)
   const createdAt = Date.now()
-  const expiresAt = createdAt + lifetime * 1000
+  return storeRose({ name, text, codes, colors, translations, caption, background, createdAt, expiresAt: createdAt + lifetime * 1000 })
+}
+
+async function storeRose(rose) {
   for (let i = 0; i < 4; i++) {
-    const id = randomUUID()
-    const rose = { id, name, text, codes, colors, translations, createdAt, expiresAt }
-    const result = await redis(['SET', `damask:rose:${id}`, JSON.stringify(rose), 'EX', lifetime, 'NX'])
-    if (result === 'OK') return { id, expiresAt }
+    const remaining = rose.expiresAt - Date.now()
+    if (remaining <= 0) throw new RequestError(404, 'This rose link has expired or does not exist.')
+    const id = randomBytes(6).toString('base64url')
+    const record = { ...rose, id }
+    const result = await redis(['SET', `damask:rose:${id}`, JSON.stringify(record), 'PX', remaining, 'NX'])
+    if (result === 'OK') return { id, expiresAt: rose.expiresAt }
   }
   throw new RequestError(503, 'Could not reserve a link. Try again.')
+}
+
+async function readRose(id) {
+  const entry = await redis(['GET', `damask:rose:${id}`])
+  const rose = entry && JSON.parse(entry)
+  if (!rose || Date.now() >= rose.expiresAt) throw new RequestError(404, 'This rose link has expired or does not exist.')
+  return rose
+}
+
+async function shorten(req, id) {
+  if (typeof id !== 'string' || !roseIdPattern.test(id)) {
+    throw new RequestError(400, 'Enter an existing long rose ID.')
+  }
+  await limit(req, 'publish', 8)
+  return storeRose(await readRose(id))
 }
 
 export default async function handler(req, res) {
@@ -83,13 +111,10 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const id = req.query?.id
-      if (typeof id !== 'string' || !roseIdPattern.test(id)) {
+      if (typeof id !== 'string' || (!shortRoseIdPattern.test(id) && !roseIdPattern.test(id))) {
         throw new RequestError(404, 'This rose link has expired or does not exist.')
       }
-      const entry = await redis(['GET', `damask:rose:${id}`])
-      const rose = entry && JSON.parse(entry)
-      if (!rose || Date.now() >= rose.expiresAt) throw new RequestError(404, 'This rose link has expired or does not exist.')
-      const { id: storedId, createdAt, ...publicRose } = rose
+      const { id: storedId, createdAt, ...publicRose } = await readRose(id)
       return res.status(200).json(publicRose)
     }
     if (req.method !== 'POST') {
@@ -102,6 +127,7 @@ export default async function handler(req, res) {
     }
     const body = requestBody(req)
     if (body.action === 'publish') return res.status(201).json(await publish(req, body))
+    if (body.action === 'shorten') return res.status(201).json(await shorten(req, body.id))
     throw new RequestError(400, 'Unknown action.')
   } catch (error) {
     const status = error instanceof RequestError ? error.status : 502

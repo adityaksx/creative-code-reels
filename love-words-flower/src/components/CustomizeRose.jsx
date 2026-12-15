@@ -7,6 +7,8 @@ const colorLabels = { petals: 'Petals', center: 'Center', leaves: 'Leaves', stem
 
 export default function CustomizeRose({ dialog, onPreview }) {
   const [name, setName] = useState('')
+  const [caption, setCaption] = useState('')
+  const [background, setBackground] = useState('')
   const [text, setText] = useState(defaultPhrase)
   const [source, setSource] = useState('en')
   const [codes, setCodes] = useState(defaultCodes)
@@ -23,7 +25,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
   const selected = languages.filter(({ code }) => codes.includes(code))
   const missing = selected.filter(({ code }) => !translations[code]?.trim())
 
-  useEffect(() => { setShare('') }, [name, text, source, codes, translations, colors])
+  useEffect(() => { setShare('') }, [name, caption, background, text, source, codes, translations, colors])
 
   function updatePhrase(nextText, nextSource) {
     setText(nextText)
@@ -44,7 +46,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
       setMessage('Choose at least one language and enter text for each selected language.')
       return null
     }
-    return { name: name.trim(), text: text.trim(), codes, translations, colors, preset }
+    return { name: name.trim(), text: text.trim(), codes, translations, colors, caption: caption.trim(), background: background || undefined, preset }
   }
 
   async function publish(event) {
@@ -85,6 +87,10 @@ export default function CustomizeRose({ dialog, onPreview }) {
           <legend className="sr-only">Rose details</legend>
           <label className="field">Your name
             <input value={name} onChange={(event) => setName(event.target.value)} maxLength={48} required placeholder="Rahul" autoComplete="given-name" />
+          </label>
+          <label className="field">Top-left caption
+            <input value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={120}
+              dir="auto" placeholder={name.trim() ? `${name.trim()}’s rose` : 'Your custom rose'} />
           </label>
           <label className="field">Rose text
             <input value={text} onChange={(event) => updatePhrase(event.target.value, source)} maxLength={80} required dir="auto" />
@@ -131,6 +137,11 @@ export default function CustomizeRose({ dialog, onPreview }) {
               <label key={key}><input type="color" aria-label={label} value={colors[key]}
                 onChange={(event) => setColors((current) => ({ ...current, [key]: event.target.value }))} />{label}</label>
             ))}
+          </div>
+          <div className="settings-group background-setting">
+            <label><input type="color" aria-label="Background color" value={background || '#f8e8ec'}
+              onChange={(event) => setBackground(event.target.value)} />Background</label>
+            {background && <button type="button" className="secondary" onClick={() => setBackground('')}>Reset background</button>}
           </div>
           <div className="dialog-actions">
             <button type="button" className="secondary" onClick={() => {

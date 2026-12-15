@@ -27,7 +27,8 @@ a { color: var(--accent); }
 .rose-page {
   min-height: 100vh; min-height: 100svh; height: 100dvh;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  background: radial-gradient(ellipse at 50% 46%, #fff7f8 0%, #f8e8ec 51%, #ebced8 100%);
+  color: var(--page-ink, var(--ink));
+  background: var(--page-background, radial-gradient(ellipse at 50% 46%, #fff7f8 0%, #f8e8ec 51%, #ebced8 100%));
 }
 .site-header {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
@@ -37,7 +38,7 @@ a { color: var(--accent); }
   font: 600 clamp(1.65rem, 3.5vw, 3.05rem)/1 Georgia, serif;
   letter-spacing: -.035em; margin: 0 0 .35rem;
 }
-.site-header p, .scene-footer p { color: var(--muted); margin: 0; font-size: .87rem; }
+.site-header p, .scene-footer p { color: var(--page-ink, var(--muted)); margin: 0; font-size: .87rem; }
 .site-header p { overflow-wrap: anywhere; }
 .stage { position: relative; min-height: 0; }
 .canvas, canvas { touch-action: none; }
@@ -45,7 +46,8 @@ canvas { display: block; cursor: grab; }
 canvas:active { cursor: grabbing; }
 .scene-status { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; text-align: center; padding: 1rem; }
 .scene-status ul { display: flex; flex-wrap: wrap; max-width: 36rem; justify-content: center; gap: .45rem; padding: 0; list-style: none; }
-.scene-status li { background: #fff6f8; border-radius: 999px; padding: .3rem .65rem; }
+.scene-status a { color: var(--page-ink, var(--accent)); }
+.scene-status li { color: var(--ink); background: #fff6f8; border-radius: 999px; padding: .3rem .65rem; }
 .scene-footer { text-align: center; padding: 0 .7rem max(.7rem, env(safe-area-inset-bottom)); }
 .scene-footer p { margin-top: .38rem; font-size: .73rem; }
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
@@ -77,8 +79,9 @@ summary span { margin-inline-start: .45rem; color: var(--muted); font-weight: 40
 .languages input { accent-color: var(--accent); }
 .language-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .55rem; }
 .colors { display: flex; flex-wrap: wrap; gap: .45rem .78rem; }
-.colors label { display: grid; justify-items: center; gap: .25rem; font-size: .75rem; }
-.colors input { cursor: pointer; width: 44px; height: 42px; border: 1px solid var(--line); background: white; border-radius: .5rem; }
+.colors label, .background-setting label { display: grid; justify-items: center; gap: .25rem; font-size: .75rem; }
+.colors input, .background-setting input { cursor: pointer; width: 44px; height: 42px; border: 1px solid var(--line); background: white; border-radius: .5rem; }
+.background-setting { display: flex; align-items: center; gap: .75rem; }
 .customizer small { display: block; margin: .45rem 0; color: var(--muted); }
 .customizer p { margin: .5rem 0; }
 .share-row input { flex: 1 0 55%; }

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/:id([a-z0-9-]+)",
+      "source": "/:id([A-Za-z0-9_-]+)",
       "destination": "/index.html"
     }
   ],
