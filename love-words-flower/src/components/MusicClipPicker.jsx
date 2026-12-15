@@ -92,7 +92,7 @@ export default function MusicClipPicker({ music, onChange, active }) {
         </button>)}
       </div>}
       <button type="button" className="secondary" disabled={!player.duration} onClick={player.toggle}>
-        {player.playing ? 'Pause clip' : 'Play clip'}
+        {player.playing ? 'Pause clip' : player.blocked ? 'Tap to play clip' : 'Play clip'}
       </button>
       {(message || player.error) && <p role="status">{message || player.error}</p>}
       <audio {...player.audioProps} />

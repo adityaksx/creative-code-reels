@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { defaultMusic, lastClipStart, tracks } from '../../shared/music.mjs'
 
 export function useTrackSource(selection) {
@@ -40,7 +40,10 @@ export function parseLyrics(text) {
 
 export function useClipPlayer({ src, start, length, active }) {
   const audio = useRef(null)
+  const attempt = useRef(0)
+  const manuallyPaused = useRef(false)
   const [playing, setPlaying] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const [media, setMedia] = useState(null)
   const [position, setPosition] = useState(start)
   const [error, setError] = useState('')
@@ -48,73 +51,120 @@ export function useClipPlayer({ src, start, length, active }) {
   const from = duration ? Math.min(start, lastClipStart(duration, length)) : start
   const end = duration ? Math.min(duration, from + length) : from + length
 
+  const play = useCallback(async () => {
+    const request = ++attempt.current
+    setError('')
+    try {
+      await audio.current.play()
+      if (request === attempt.current) setBlocked(false)
+    } catch (error) {
+      if (request !== attempt.current || error.name === 'AbortError') return
+      setBlocked(error.name === 'NotAllowedError')
+      if (error.name !== 'NotAllowedError') setError('This track couldn’t play. Choose another MP3 and try again.')
+    }
+  }, [])
+
   useEffect(() => {
     const player = audio.current
+    attempt.current++
     player.pause()
-    setPosition(from)
+    manuallyPaused.current = false
+    setBlocked(false)
+    setPosition(start)
     setError('')
-    if (player.readyState >= 1) player.currentTime = from
-  }, [src, from, end])
+    if (src) player.currentTime = start
+  }, [src, start, length])
 
   useEffect(() => {
-    if (!active) audio.current.pause()
-  }, [active])
-
-  function stopAtEnd(player) {
-    if (!player.paused && player.currentTime >= end) {
-      player.pause()
-      player.currentTime = end
+    if (active && src && !manuallyPaused.current) {
+      play()
+      return
     }
-  }
+    attempt.current++
+    audio.current.pause()
+    setBlocked(false)
+  }, [active, length, play, src, start])
+
+  useEffect(() => {
+    if (!active || !src || !blocked) return
+    function retry() {
+      if (!manuallyPaused.current && audio.current.paused) play()
+    }
+    document.addEventListener('click', retry)
+    document.addEventListener('keydown', retry)
+    return () => {
+      document.removeEventListener('click', retry)
+      document.removeEventListener('keydown', retry)
+    }
+  }, [active, blocked, play, src])
+
+  const loopAtEnd = useCallback((player) => {
+    if (!player.paused && player.currentTime >= end) player.currentTime = from
+  }, [end, from])
 
   useEffect(() => {
     if (!playing) return
     let frame
     function tick() {
       const player = audio.current
-      stopAtEnd(player)
-      if (!player.paused) frame = requestAnimationFrame(tick)
+      if (!player || player.paused) return
+      loopAtEnd(player)
+      frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [end, playing])
+  }, [loopAtEnd, playing])
 
   useEffect(() => {
     const player = audio.current
-    return () => player.pause()
+    return () => {
+      attempt.current++
+      player.pause()
+    }
   }, [])
 
-  async function toggle() {
+  function toggle() {
     const player = audio.current
     if (!player.paused) {
+      manuallyPaused.current = true
+      attempt.current++
       player.pause()
+      setBlocked(false)
       return
     }
-    setError('')
-    if (player.currentTime < from || player.currentTime >= end - 0.05) player.currentTime = from
-    try {
-      await player.play()
-    } catch (error) {
-      if (error.name !== 'AbortError') setError('This track couldn’t play. Choose another MP3 and try again.')
-    }
+    manuallyPaused.current = false
+    if (player.currentTime < from || player.currentTime >= end) player.currentTime = from
+    play()
   }
 
-  return { duration, from, end, playing, position, toggle, error, audioProps: {
+  return { duration, from, end, playing, blocked, position, toggle, error, audioProps: {
     ref: audio, src, preload: active && src ? 'metadata' : 'none',
     onLoadedMetadata: (event) => {
-      const loaded = event.currentTarget.duration
-      if (Number.isFinite(loaded)) setMedia({ src, duration: loaded })
+      const player = event.currentTarget
+      const loaded = player.duration
+      if (!Number.isFinite(loaded)) return
+      const clipStart = Math.min(start, lastClipStart(loaded, length))
+      player.currentTime = clipStart
+      setPosition(clipStart)
+      setMedia({ src, duration: loaded })
     },
     onPlay: () => setPlaying(true),
     onPause: () => setPlaying(false),
-    onEnded: () => setPlaying(false),
+    onEnded: (event) => {
+      setPlaying(false)
+      if (!active || manuallyPaused.current) return
+      event.currentTarget.currentTime = from
+      setPosition(from)
+      play()
+    },
     onTimeUpdate: (event) => {
       const player = event.currentTarget
-      stopAtEnd(player)
+      loopAtEnd(player)
       setPosition(player.currentTime)
     },
     onError: () => {
       setPlaying(false)
+      setBlocked(false)
       if (src) setError('This track couldn’t load. Choose another MP3 and try again.')
     },
   } }
