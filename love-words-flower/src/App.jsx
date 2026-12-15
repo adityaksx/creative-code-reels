@@ -68,7 +68,7 @@ function Scene({ rose, reduced, replay, skip, reset, rotating }) {
 }
 
 export default function App() {
-  const slug = location.protocol === 'file:' || location.pathname === '/index.html' ? '' : location.pathname.replace(/^\/|\/$/g, '')
+  const roseId = location.protocol === 'file:' || location.pathname === '/index.html' ? '' : location.pathname.replace(/^\/|\/$/g, '')
   const [published, setPublished] = useState(null)
   const [preview, setPreview] = useState(null)
   const [status, setStatus] = useState('')
@@ -80,13 +80,13 @@ export default function App() {
   const dialog = useRef()
 
   useEffect(() => {
-    if (!slug) return undefined
+    if (!roseId) return undefined
     let active = true
-    roseRequest(null, slug).then((rose) => {
+    roseRequest(null, roseId).then((rose) => {
       if (active) setPublished(rose)
     }).catch((error) => { if (active) setStatus(error.message) })
     return () => { active = false }
-  }, [slug])
+  }, [roseId])
 
   useEffect(() => {
     if (!published) return undefined
@@ -99,12 +99,12 @@ export default function App() {
 
   const custom = preview || published
   const rose = useMemo(() => {
-    if (!custom) return slug ? null : home
+    if (!custom) return roseId ? null : home
     const entries = entriesForRose(custom)
     const preset = presetTranslations()
     return { entries, colors: custom.colors, preset: custom.codes.every((code) => custom.translations[code] === preset[code]) }
-  }, [custom, slug])
-  const description = custom?.name ? `${custom.name}’s rose` : custom ? 'Your custom rose preview' : slug ? '' : homeDescription
+  }, [custom, roseId])
+  const description = custom?.name ? `${custom.name}’s rose` : custom ? 'Your custom rose preview' : roseId ? '' : homeDescription
 
   return (
     <main className="rose-page">

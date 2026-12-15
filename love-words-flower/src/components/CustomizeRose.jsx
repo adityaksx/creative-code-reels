@@ -76,7 +76,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
     setMessage('')
     try {
       const result = await roseRequest({ action: 'publish', ...rose })
-      setShare(new URL(`/${result.slug}`, location.origin).href)
+      setShare(new URL(`/${result.id}`, location.origin).href)
       setMessage('Your public link expires in 3 days.')
     } catch (error) {
       setMessage(error.message)

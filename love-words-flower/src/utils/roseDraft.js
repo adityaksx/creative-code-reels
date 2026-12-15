@@ -15,9 +15,9 @@ export function entriesForRose({ codes, translations }) {
   }))
 }
 
-export async function roseRequest(options, slug) {
+export async function roseRequest(options, id) {
   if (location.protocol === 'file:') throw new Error('Automatic translation and sharing are available on the live site.')
-  const url = slug ? `/api/rose?slug=${encodeURIComponent(slug)}` : '/api/rose'
+  const url = id ? `/api/rose?id=${encodeURIComponent(id)}` : '/api/rose'
   const response = await fetch(url, options && {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options),
   })

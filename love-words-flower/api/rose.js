@@ -1,5 +1,5 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { cleanText, colorKeys, languageByCode, lifetime, manualCodes, slugPattern } from '../shared/rose.mjs'
+import { createHash, randomUUID } from 'node:crypto'
+import { cleanText, colorKeys, languageByCode, lifetime, manualCodes, roseIdPattern } from '../shared/rose.mjs'
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -109,15 +109,13 @@ async function publish(req, body) {
     throw new RequestError(400, 'Add your name, phrase, colors, and text for each selected language.')
   }
   await limit(req, 'publish', 8)
-  const stem = name.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').slice(0, 32).replace(/^-|-$/g, '') || 'rose'
   const createdAt = Date.now()
-  const rose = { id: randomUUID(), name, text, codes, colors, translations, createdAt, expiresAt: createdAt + lifetime * 1000 }
-  const reserved = new Set(['api', 'assets', 'customize', 'index', 'favicon', 'robots'])
+  const expiresAt = createdAt + lifetime * 1000
   for (let i = 0; i < 4; i++) {
-    const slug = i === 0 && !reserved.has(stem) ? stem : `${stem}-${randomBytes(4).toString('hex')}`
-    const result = await redis(['SET', `damask:rose:${slug}`, JSON.stringify(rose), 'EX', lifetime, 'NX'])
-    if (result === 'OK') return { slug, expiresAt: rose.expiresAt }
+    const id = randomUUID()
+    const rose = { id, name, text, codes, colors, translations, createdAt, expiresAt }
+    const result = await redis(['SET', `damask:rose:${id}`, JSON.stringify(rose), 'EX', lifetime, 'NX'])
+    if (result === 'OK') return { id, expiresAt }
   }
   throw new RequestError(503, 'Could not reserve a link. Try again.')
 }
@@ -126,14 +124,14 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
     if (req.method === 'GET') {
-      const slug = req.query?.slug
-      if (typeof slug !== 'string' || slug.length > 48 || !slugPattern.test(slug)) {
+      const id = req.query?.id
+      if (typeof id !== 'string' || !roseIdPattern.test(id)) {
         throw new RequestError(404, 'This rose link has expired or does not exist.')
       }
-      const entry = await redis(['GET', `damask:rose:${slug}`])
+      const entry = await redis(['GET', `damask:rose:${id}`])
       const rose = entry && JSON.parse(entry)
       if (!rose || Date.now() >= rose.expiresAt) throw new RequestError(404, 'This rose link has expired or does not exist.')
-      const { id, createdAt, ...publicRose } = rose
+      const { id: storedId, createdAt, ...publicRose } = rose
       return res.status(200).json(publicRose)
     }
     if (req.method !== 'POST') {
