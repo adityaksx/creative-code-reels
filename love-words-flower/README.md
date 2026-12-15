@@ -1,6 +1,6 @@
 # The language of love — a cinematic 3D typographic flower
 
-A peony-rose drawn from thousands of copies of **aditya**. The text gathers into a bud, rises on a growing stem, and opens layer by layer above a glossy black mirror. The sequence takes about 30 seconds.
+A peony-rose drawn from thousands of copies of **aditya**, written in English and all 22 languages in India’s Eighth Schedule. Languages that use the same script can share a spelling. The text gathers into a bud, rises on a growing stem, and opens layer by layer above a glossy black mirror. The sequence takes about 30 seconds.
 
 There is no flower mesh anywhere. Every petal, sepal, leaf, the stem and the spiral centre are sentence quads. The parametric surfaces in `src/utils/petalCoordinates.js` only tell sentences where to stand and are never rendered. Remove the text and nothing remains.
 

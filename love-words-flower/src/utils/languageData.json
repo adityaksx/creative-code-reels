@@ -1,3 +1,25 @@
 [
-  { "lang": "English", "text": "aditya", "font": "latin" }
+  {"lang": "English", "text": "aditya", "font": "latin"},
+  {"lang": "Assamese", "text": "আদিত্য", "font": "bengali"},
+  {"lang": "Bengali", "text": "আদিত্য", "font": "bengali"},
+  {"lang": "Bodo", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Dogri", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Gujarati", "text": "આદિત્ય", "font": "gujarati"},
+  {"lang": "Hindi", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Kannada", "text": "ಆದಿತ್ಯ", "font": "kannada"},
+  {"lang": "Kashmiri", "text": "آدِتیہ", "font": "urdu", "rtl": true},
+  {"lang": "Konkani", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Maithili", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Malayalam", "text": "ആദിത്യ", "font": "malayalam"},
+  {"lang": "Manipuri", "text": "ꯑꯥꯗꯤꯇ꯭ꯌꯥ", "font": "meetei-mayek"},
+  {"lang": "Marathi", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Nepali", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Odia", "text": "ଆଦିତ୍ୟ", "font": "oriya"},
+  {"lang": "Punjabi", "text": "ਆਦਿਤਿਆ", "font": "gurmukhi"},
+  {"lang": "Sanskrit", "text": "आदित्य", "font": "devanagari"},
+  {"lang": "Santali", "text": "ᱟᱫᱤᱛᱭᱟ", "font": "ol-chiki"},
+  {"lang": "Sindhi", "text": "آديتيا", "font": "arabic", "rtl": true},
+  {"lang": "Tamil", "text": "ஆதித்யா", "font": "tamil"},
+  {"lang": "Telugu", "text": "ఆదిత్య", "font": "telugu"},
+  {"lang": "Urdu", "text": "آدتیہ", "font": "urdu", "rtl": true}
 ]

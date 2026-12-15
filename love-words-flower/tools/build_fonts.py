@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 OUT = os.path.join(ROOT, "src", "fonts")
 os.makedirs(OUT, exist_ok=True)
-for f in glob.glob(os.path.join(OUT, "*")):
+for f in glob.glob(os.path.join(OUT, "lw-*.woff2")):
     os.remove(f)
 
 PKG = {
@@ -24,6 +24,7 @@ PKG = {
     "sinhala": "noto-serif-sinhala", "khmer": "noto-serif-khmer", "armenian": "noto-serif-armenian",
     "georgian": "noto-serif-georgian", "ethiopic": "noto-serif-ethiopic",
     "lao": "noto-serif-lao", "myanmar": "noto-serif-myanmar",
+    "meetei-mayek": "noto-sans-meetei-mayek", "ol-chiki": "noto-sans-ol-chiki",
 }
 FALLBACK = "noto-serif"
 
