@@ -87,14 +87,13 @@ const vertex = /* glsl */ `
     vVis = smoothstep(0.02, 0.45, local);
     vFly = 1.0 - settle;
 
-    // ---- light: soft pink key, champagne rim, low ambient
+    // ---- fill light retains the selected colors as the rose turns
     vec3 V = normalize(cameraPosition - wp);
     vec3 L = normalize(vec3(0.45, 0.85, 0.55));
     float diff = abs(dot(N, L));
     float rim = pow(1.0 - abs(dot(N, V)), 3.0);
     vec3 base = iColor.rgb;
-    vColor = base * (0.28 + 0.8 * diff) * vec3(1.0, 0.95, 0.97)
-           + vec3(1.0, 0.86, 0.62) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
+    vColor = base * (0.69 + 0.31 * diff + 0.10 * rim);
     if (wp.y < 0.0) vVis = 0.0;
 
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -129,6 +128,7 @@ export const solidFragment = fragHead + /* glsl */ `
     if (cov < 0.01) discard;
     vec3 col = vColor * (1.0 + 0.45 * vFly) + vec3(1.0, 0.9, 0.75) * 0.1 * vFly;
     gl_FragColor = vec4(col, cov);
+    #include <colorspace_fragment>
   }
 `
 

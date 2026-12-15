@@ -3,105 +3,105 @@
   "family": "lw-latin-0",
   "key": "latin",
   "file": "lw-latin-0.woff2",
-  "bytes": 1564,
+  "bytes": 3108,
   "src": "cormorant-garamond-latin-600-normal.woff2"
  },
  {
   "family": "lw-bengali-0",
   "key": "bengali",
   "file": "lw-bengali-0.woff2",
-  "bytes": 1908,
+  "bytes": 12040,
   "src": "noto-serif-bengali-bengali-600-normal.woff2"
  },
  {
   "family": "lw-devanagari-0",
   "key": "devanagari",
   "file": "lw-devanagari-0.woff2",
-  "bytes": 3072,
+  "bytes": 19508,
   "src": "noto-serif-devanagari-devanagari-600-normal.woff2"
  },
  {
   "family": "lw-gujarati-0",
   "key": "gujarati",
   "file": "lw-gujarati-0.woff2",
-  "bytes": 2592,
+  "bytes": 9196,
   "src": "noto-serif-gujarati-gujarati-600-normal.woff2"
  },
  {
   "family": "lw-kannada-0",
   "key": "kannada",
   "file": "lw-kannada-0.woff2",
-  "bytes": 2964,
+  "bytes": 5968,
   "src": "noto-serif-kannada-kannada-600-normal.woff2"
  },
  {
   "family": "lw-urdu-0",
   "key": "urdu",
   "file": "lw-urdu-0.woff2",
-  "bytes": 9780,
+  "bytes": 70596,
   "src": "noto-nastaliq-urdu-arabic-600-normal.woff2"
  },
  {
   "family": "lw-malayalam-0",
   "key": "malayalam",
   "file": "lw-malayalam-0.woff2",
-  "bytes": 2420,
+  "bytes": 4628,
   "src": "noto-serif-malayalam-malayalam-600-normal.woff2"
  },
  {
   "family": "lw-meetei-mayek-0",
   "key": "meetei-mayek",
   "file": "lw-meetei-mayek-0.woff2",
-  "bytes": 1596,
+  "bytes": 2420,
   "src": "noto-sans-meetei-mayek-meetei-mayek-600-normal.woff2"
  },
  {
   "family": "lw-oriya-0",
   "key": "oriya",
   "file": "lw-oriya-0.woff2",
-  "bytes": 900,
+  "bytes": 884,
   "src": "noto-serif-oriya-latin-600-normal.woff2"
  },
  {
   "family": "lw-oriya-1",
   "key": "oriya",
   "file": "lw-oriya-1.woff2",
-  "bytes": 2940,
+  "bytes": 8792,
   "src": "noto-serif-oriya-oriya-600-normal.woff2"
  },
  {
   "family": "lw-gurmukhi-0",
   "key": "gurmukhi",
   "file": "lw-gurmukhi-0.woff2",
-  "bytes": 1244,
+  "bytes": 2396,
   "src": "noto-serif-gurmukhi-gurmukhi-600-normal.woff2"
  },
  {
   "family": "lw-ol-chiki-0",
   "key": "ol-chiki",
   "file": "lw-ol-chiki-0.woff2",
-  "bytes": 1292,
+  "bytes": 1844,
   "src": "noto-sans-ol-chiki-ol-chiki-600-normal.woff2"
  },
  {
   "family": "lw-arabic-0",
   "key": "arabic",
   "file": "lw-arabic-0.woff2",
-  "bytes": 2052,
+  "bytes": 5428,
   "src": "noto-naskh-arabic-arabic-600-normal.woff2"
  },
  {
   "family": "lw-tamil-0",
   "key": "tamil",
   "file": "lw-tamil-0.woff2",
-  "bytes": 1552,
+  "bytes": 2856,
   "src": "noto-serif-tamil-tamil-600-normal.woff2"
  },
  {
   "family": "lw-telugu-0",
   "key": "telugu",
   "file": "lw-telugu-0.woff2",
-  "bytes": 2828,
+  "bytes": 7152,
   "src": "noto-serif-telugu-telugu-600-normal.woff2"
  }
 ]

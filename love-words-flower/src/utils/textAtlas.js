@@ -20,8 +20,10 @@ export function buildAtlas(phrases, stacks) {
       ctx.direction = p.rtl ? 'rtl' : 'ltr'
       m = ctx.measureText(p.text)
       const ink = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
-      if (ink <= CELL - PAD * 1.5) break
-      px *= (CELL - PAD * 1.5) / ink
+      const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
+      const fit = Math.min((CELL - PAD * 1.5) / Math.max(ink, 1), (ATLAS_W - PAD * 2 - 2) / Math.max(inkWidth, 1))
+      if (fit >= 1) break
+      px *= fit * 0.99
     }
     const inkW = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight)
     return { ...p, px, m, w: inkW + PAD * 2 }
@@ -46,14 +48,14 @@ export function buildAtlas(phrases, stacks) {
     ctx.textAlign = 'left'
     const m = ctx.measureText(e.text)
     // centre the ink box inside the cell
-    const left = e.x + PAD + (e.rtl ? m.actualBoundingBoxLeft : m.actualBoundingBoxLeft)
+    const left = e.x + PAD + m.actualBoundingBoxLeft
     const base = e.y + CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
-    ctx.fillText(e.text, e.rtl ? e.x + PAD + m.actualBoundingBoxLeft : left, base)
+    ctx.fillText(e.text, left, base)
     return {
       id: i,
       lang: e.lang,
       text: e.text,
-      aspect: e.w / CELL,
+      aspect: Math.min(e.w / CELL, 7),
       // uv rect (u0, vBottom, u1, vTop) — texture uses flipY
       uv: [e.x / ATLAS_W, 1 - (e.y + CELL) / H, (e.x + e.w) / ATLAS_W, 1 - e.y / H],
     }

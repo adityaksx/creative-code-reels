@@ -8,17 +8,16 @@ const GOLDEN = 137.50776 * DEG
 const clamp = THREE.MathUtils.clamp
 const smooth = THREE.MathUtils.smoothstep
 
-const PAL = {
-  petal: [[0, '#3f0619'], [0.2, '#7c0f38'], [0.42, '#bf1f5c'], [0.64, '#e4517f'], [0.84, '#f594b1'], [1, '#fcd6df']],
-  innerPetal: [[0, '#4a0626'], [0.4, '#9a1050'], [0.75, '#d43c78'], [1, '#f287ac']],
-  edge: [[0, '#f6a9bf'], [0.55, '#fbc9d3'], [1, '#f1cf9f']],
-  centre: [[0, '#fbedc8'], [0.5, '#ecc58a'], [1, '#c9607f']],
-  stem: [[0, '#0d3524'], [0.5, '#1d6a45'], [1, '#4f9d6e']],
-  leaf: [[0, '#13492f'], [0.45, '#2f8f5c'], [1, '#a8d8b0']],
-  sepal: [[0, '#164a31'], [1, '#86c196']],
+export const DAMASK_COLORS = {
+  petals: '#c12e69', center: '#a92052', leaves: '#3f7953', stem: '#486b44', sepals: '#607747',
 }
 
-/** Stem guide: a gently S-curved cubic from the mirror floor up to the receptacle. */
+function palette(color, dark = 0.72, light = 0.26) {
+  const base = new THREE.Color(color)
+  return [[0, base.clone().multiplyScalar(dark)], [0.55, base], [1, base.clone().lerp(new THREE.Color('#ffe1db'), light)]]
+}
+
+/** Stem guide from the base of the scene up to the receptacle. */
 export const STEM = {
   P0: v3(0, 0, 0),
   P1: v3(0.75, 2.2, -0.4),
@@ -26,7 +25,12 @@ export const STEM = {
   P3: v3(0.05, 6.0, 0.12),
 }
 
-export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
+export function buildFlower(entries, { seed = 11, density = 1, colors = DAMASK_COLORS } = {}) {
+  const PAL = {
+    petal: palette(colors.petals), innerPetal: palette(colors.petals, 0.58, 0.17),
+    edge: palette(colors.petals, 0.9, 0.3), centre: palette(colors.center),
+    leaf: palette(colors.leaves), stem: palette(colors.stem), sepal: palette(colors.sepals),
+  }
   const rnd = rng32(seed)
   const ctx = { rnd, picker: new Picker(entries, rnd), out: [] }
   const sp = (x) => x / Math.sqrt(density) // line spacing scales with density
@@ -181,11 +185,8 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
     }
   }
 
-  const TINTS = [new THREE.Color('#9e0f3e'), new THREE.Color('#c2187a'), new THREE.Color('#f7c8d2'), new THREE.Color('#f2d9bf')]
   function drawPetal(P, comp, palette, k, dBase, openDelay) {
     const S = petalGuide(P)
-    // each petal gets its own nuance: raspberry, magenta, blush or ivory-champagne
-    const tint = TINTS[Math.floor(rnd() * TINTS.length)], tintAmt = comp === COMP.PETAL ? 0.12 + rnd() * 0.22 : 0
     const hinge = S(0, 0, 1)
     const K = Math.round(clamp((2 * P.W) / sp(0.078), 5, 34))
     const sheets = k > 0.35 || comp === COMP.SEPAL ? [0, 1] : [0]
@@ -208,7 +209,7 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
             const u = w.tc
             const tone = 0.06 + u * 0.78 + Math.abs(v0) * 0.08 + (rnd() - 0.5) * 0.12
             const c = lerpColor(palette, tone)
-            c.lerp(tint, tintAmt).multiplyScalar((0.55 + 0.45 * smooth(u, 0, 0.55)) * (sheet ? 0.55 : 1))
+            c.multiplyScalar((0.82 + 0.18 * smooth(u, 0, 0.55)) * (sheet ? 0.83 : 1))
             Object.assign(w, { comp, color: c, hinge, delay: clamp(dBase + u * 0.06 + rnd() * 0.04, 0, 1), open: openDelay, sway: 1, aux: k })
           },
         })
@@ -219,7 +220,7 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
       layLine(ctx, {
         S, line: (t) => [t, side * 0.975], t0: 0.04, t1: 0.995, hScale: () => (comp === COMP.SEPAL ? 0.04 : 0.032 + 0.03 * k), gap: 0.1,
         decorate: (w) => {
-          const c = comp === COMP.SEPAL ? lerpColor(PAL.sepal, 0.9) : lerpColor(PAL.edge, rnd() * 0.7 + 0.3 * w.tc).lerp(tint, tintAmt).multiplyScalar(0.62 + 0.18 * k)
+          const c = comp === COMP.SEPAL ? lerpColor(PAL.sepal, 0.9) : lerpColor(PAL.edge, rnd() * 0.7 + 0.3 * w.tc).multiplyScalar(0.85 + 0.15 * k)
           Object.assign(w, { comp, color: c, hinge, delay: clamp(dBase + 0.03 + w.tc * 0.05, 0, 1), open: openDelay, sway: 1, aux: k })
         },
       })

@@ -48,8 +48,11 @@ def cmap(path):
 
 phrases = json.load(open(os.path.join(ROOT, "src", "utils", "languageData.json"), encoding="utf-8"))
 need = {}
-for p in phrases:
-    need.setdefault(p["font"], set()).update(ord(c) for c in p["text"])
+with open(os.path.join(ROOT, "src", "utils", "roseLanguages.json"), encoding="utf-8") as source:
+    presets = json.load(source)
+for entry in phrases + presets:
+    text = entry.get("text") or entry["love"]
+    need.setdefault(entry["font"], set()).update(map(ord, text))
 
 manifest = []
 for key, chars in need.items():

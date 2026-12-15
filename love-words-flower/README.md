@@ -1,56 +1,38 @@
-# The language of love — a cinematic 3D typographic flower
+# Apna Damask Rose
 
-A peony-rose drawn from thousands of copies of **aditya**, written in English and all 22 languages in India’s Eighth Schedule. Languages that use the same script can share a spelling. The text gathers into a bud, rises on a growing stem, and opens layer by layer above a glossy black mirror. The sequence takes about 30 seconds.
+The original bloom spells “aditya” in English and the 22 Indian Eighth Schedule languages. Drag to orbit it and pinch or scroll to zoom. The customizer starts with a built-in “I love you” preset. Choose the languages, text, and colors of the petals, center, leaves, stem, and sepals.
 
-There is no flower mesh anywhere. Every petal, sepal, leaf, the stem and the spiral centre are sentence quads. The parametric surfaces in `src/utils/petalCoordinates.js` only tell sentences where to stand and are never rendered. Remove the text and nothing remains.
+The flower is built from shaped text quads on parametric surfaces. React Three Fiber and Three.js render those quads in two passes. The browser shapes each phrase into a texture atlas. GSAP animates the growth.
 
 ## Run
 
 ```bash
-npm start              # installs, then starts Vite and opens the browser
-npm run dev            # dev server only
-npm run build:single   # one self-contained HTML file in dist-single/
+npm ci
+npm run dev
+npm run build
+npm run build:single
 ```
 
-There's no on-screen UI. After the 30-second sequence you can drag to orbit and scroll to zoom. Press **R** to replay.
-Dev-only URL helpers: `?seek=18&pause` freezes a moment, and `&view=radius,azimuth,elevation,targetY` sets the camera.
+The standalone HTML supports local previews and the built-in translations. The live site provides automatic translation and shared links.
 
-## Structure
+## Vercel
 
-```
-src/
-  App.jsx                         loads the text and initializes the scene
-  components/
-    Experience.jsx                scene, lights, fog, post-processing, master timeline
-    TypographyFlower.jsx          all sentences: one instanced geometry, 2 draw calls
-    ReflectiveFloor.jsx           real planar reflection (drei MeshReflectorMaterial) + contact shadows
-    ParticleSystem.jsx            fine floating light motes
-    CameraController.jsx          scripted cinematography, then OrbitControls
-  animations/growthTimeline.js    the 30 s GSAP timeline (flower + camera in one)
-  shaders/wordShaders.js          flight, assembly, unfolding, bending, growth, sway, lighting
-  utils/
-    languageData.json             flower text used by the animation and font builder
-    petalCoordinates.js           invisible guides: stem, leaves, sepals, 72 phyllotaxis petals, spiral centre
-    typographyPlacement.js        lays sentences end-to-end along guide lines, packs GPU attributes
-    textAtlas.js / fonts.js       shaped multilingual glyph atlas from subsetted Noto fonts
-tools/build_fonts.py              re-subsets fonts after editing languageData.json
-```
+Use `love-words-flower` as the project Root Directory. The build command is `npm run build` and the output directory is `dist`. Set these server-only environment variables and redeploy.
 
-### Timeline
-| s | What happens |
-|---|---|
-| 0–5 | A tiny closed bud of sentences appears on a short stem |
-| 5–10 | The bud grows and rises, sepals and leaves form, the camera follows |
-| 10–16 | Outer petals unfold one at a time |
-| 16–23 | Inner petals assemble and bloom, and the spiral centre closes in |
-| 23–27 | Full bloom settles and starts a gentle sway |
-| 27–30 | The camera pulls back to reveal the flower and its reflection, then hands over to free orbit |
+| Variable | Value |
+| --- | --- |
+| `UPSTASH_REDIS_REST_URL` | REST URL of an Upstash Redis database |
+| `UPSTASH_REDIS_REST_TOKEN` | Write-capable REST token |
+| `GOOGLE_TRANSLATE_API_KEY` | API key restricted to Google Cloud Translation Basic v2 in a project with the Translation API and billing enabled |
 
-### Why not troika-three-text for the sentences
-troika doesn't apply full OpenType shaping to Indic and Southeast Asian scripts, so Hindi, Bengali, Tamil, Telugu, Khmer, Burmese and others would render incorrectly. Each sentence is shaped once by the browser into a texture atlas. It is then drawn as a real 3D quad, bent onto its guide surface, which keeps every script correct and the whole flower to two draw calls.
+Upstash stores the rose ID, creator name, text, translations, colors, and expiry. First use of a name gets a plain slug such as `/rahul`. Duplicate names receive a random suffix. Links expire after 72 hours, and Redis deletes their records. Publishing and translation each have a per-IP request limit.
 
-## Tuning
-- Petal count, shape and opening: the `NP` loop in `petalCoordinates.js` (`phi` / `bend` are bud→bloom angles)
-- Density: `buildFlower(..., { density })` in `App.jsx` (phones use 0.6 automatically)
-- Timing and camera: `growthTimeline.js`
-- Mirror: `ReflectiveFloor.jsx` (`mixStrength`, `blur`, `mixBlur`)
+Google Translate generates text for supported languages. Bodo, Kashmiri, and Santali support the built-in phrase and manual entries. Other generated translations are editable too. The public link exposes the creator name and the chosen rose text. Only automatic translation sends the entered phrase to Google.
+
+Use `vercel dev` with the environment configured to test server routes locally. The Vite dev server runs the scene and customizer UI.
+
+## Fonts
+
+`tools/build_fonts.py` rebuilds the bundled fonts for the homepage and built-in preset from the extracted Fontsource packages. Custom phrases load full script fonts when online. Bundled font copyright and licenses are in [OFL.txt](./src/fonts/OFL.txt).
+
+The original rose scene is by Arpita Tech AI.

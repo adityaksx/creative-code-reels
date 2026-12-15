@@ -4,9 +4,9 @@ Source code for the creative-coding reels on **Arpita Tech AI** (Instagram).
 
 Many of you asked for the code after copying it from the PDF didn't work (PDFs add line numbers and break the indentation). Here it is, clean and ready to run.
 
-## 🌹 The language of love — [love-words-flower](./love-words-flower)
+## Apna Damask Rose
 
-A peony-rose made from thousands of copies of **aditya**, written in English and all 22 languages in India’s Eighth Schedule. The text forms a bud, rises on a growing stem, and blooms above a glossy black mirror. The animation uses React Three Fiber and custom GLSL shaders.
+A 3D Damask rose made from **aditya** in English and 22 Indian languages. Customize its text, languages, and colors, then share a link that lasts three days. See the [app README](./love-words-flower/README.md) for deployment and server settings.
 
 ### Run it
 1. Install [Node.js](https://nodejs.org) 18 or newer.

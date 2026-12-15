@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { solidVertex, solidFragment, glowVertex, glowFragment } from '../shaders/wordShaders'
 
@@ -31,6 +31,12 @@ export default function TypographyFlower({ atlas, flower, uniforms }) {
       }),
     ]
   }, [uniforms, atlas])
+
+  useEffect(() => () => geometry.dispose(), [geometry])
+  useEffect(() => () => {
+    solid.dispose()
+    glow.dispose()
+  }, [solid, glow])
 
   return (
     <group>
