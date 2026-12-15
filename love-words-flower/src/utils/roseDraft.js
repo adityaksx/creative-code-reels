@@ -2,7 +2,6 @@ import languages from './roseLanguages.json'
 
 export const defaultPhrase = 'I love you'
 export const defaultCodes = languages.filter(({ code, indian }) => indian || code === 'en').map(({ code }) => code)
-export const manualCodes = new Set(['brx', 'ks', 'sat'])
 
 export function presetTranslations() {
   return Object.fromEntries(languages.map(({ code, love }) => [code, love]))
@@ -16,7 +15,7 @@ export function entriesForRose({ codes, translations }) {
 }
 
 export async function roseRequest(options, id) {
-  if (location.protocol === 'file:') throw new Error('Automatic translation and sharing are available on the live site.')
+  if (location.protocol === 'file:') throw new Error('Sharing is available on the live site.')
   const url = id ? `/api/rose?id=${encodeURIComponent(id)}` : '/api/rose'
   const response = await fetch(url, options && {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options),

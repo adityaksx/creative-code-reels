@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { cleanText, colorKeys, languageByCode, lifetime, manualCodes, roseIdPattern } from '../shared/rose.mjs'
+import { cleanText, colorKeys, languageByCode, lifetime, roseIdPattern } from '../shared/rose.mjs'
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -11,7 +11,7 @@ class RequestError extends Error {
 async function redis(command) {
   const url = process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) throw new RequestError(503, 'Sharing and automatic translation need server configuration.')
+  if (!url || !token) throw new RequestError(503, 'Sharing needs the server’s Upstash configuration.')
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -54,48 +54,6 @@ function validateCodes(value) {
     throw new RequestError(400, 'Choose valid languages for your rose.')
   }
   return value
-}
-
-async function translate(req, body) {
-  const text = cleanText(body.text, 80)
-  const codes = validateCodes(body.codes)
-  if (!text) throw new RequestError(400, 'Enter a phrase up to 80 characters.')
-  const source = languageByCode.has(body.source) ? body.source : undefined
-  const translations = {}
-  const unavailable = []
-  const targets = codes.filter((code) => {
-    if (code === source) translations[code] = text
-    else if (manualCodes.has(code)) unavailable.push(code)
-    else return true
-    return false
-  })
-  if (targets.length) {
-    const key = process.env.GOOGLE_TRANSLATE_API_KEY
-    if (!key) throw new RequestError(503, 'Google Translate is not configured. You can enter each spelling manually.')
-    await limit(req, 'translate', 8)
-    const url = new URL('https://translation.googleapis.com/language/translate/v2')
-    url.searchParams.set('key', key)
-    for (let i = 0; i < targets.length; i += 6) {
-      await Promise.all(targets.slice(i, i + 6).map(async (target) => {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ q: text, target, source, format: 'text' }),
-            signal: AbortSignal.timeout(5500),
-          })
-          if (!response.ok) throw new Error()
-          const result = await response.json()
-          const translation = cleanText(result.data?.translations?.[0]?.translatedText, 150)
-          if (!translation) throw new Error()
-          translations[target] = translation
-        } catch {
-          unavailable.push(target)
-        }
-      }))
-    }
-  }
-  return { translations, unavailable }
 }
 
 async function publish(req, body) {
@@ -143,7 +101,6 @@ export default async function handler(req, res) {
       throw new RequestError(403, 'Send this request from the rose website.')
     }
     const body = requestBody(req)
-    if (body.action === 'translate') return res.status(200).json(await translate(req, body))
     if (body.action === 'publish') return res.status(201).json(await publish(req, body))
     throw new RequestError(400, 'Unknown action.')
   } catch (error) {

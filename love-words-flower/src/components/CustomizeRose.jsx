@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import languages from '../utils/roseLanguages.json'
-import { defaultCodes, defaultPhrase, manualCodes, presetTranslations, roseRequest } from '../utils/roseDraft'
+import { defaultCodes, defaultPhrase, presetTranslations, roseRequest } from '../utils/roseDraft'
 import { DAMASK_COLORS } from '../utils/petalCoordinates'
 
 const colorLabels = { petals: 'Petals', center: 'Center', leaves: 'Leaves', stem: 'Stem', sepals: 'Sepals' }
@@ -29,8 +29,9 @@ export default function CustomizeRose({ dialog, onPreview }) {
     setText(nextText)
     setSource(nextSource)
     setMessage('')
-    setTranslations(nextText.trim().toLowerCase() === defaultPhrase.toLowerCase() && nextSource === 'en'
-      ? presetTranslations() : { [nextSource]: nextText })
+    const builtIn = nextText.trim().toLowerCase() === defaultPhrase.toLowerCase() && nextSource === 'en'
+    setTranslations(builtIn ? presetTranslations() : { [nextSource]: nextText })
+    if (!builtIn) setExpanded(true)
   }
 
   function toggle(code) {
@@ -44,28 +45,6 @@ export default function CustomizeRose({ dialog, onPreview }) {
       return null
     }
     return { name: name.trim(), text: text.trim(), codes, translations, colors, preset }
-  }
-
-  async function translate() {
-    if (!text.trim() || !codes.length) return setMessage('Enter a phrase and choose at least one language.')
-    if (preset) {
-      setTranslations(presetTranslations())
-      setExpanded(true)
-      return setMessage('Built-in translations are ready.')
-    }
-    setBusy(true)
-    setMessage('')
-    setExpanded(true)
-    try {
-      const result = await roseRequest({ action: 'translate', text, source, codes })
-      setTranslations((current) => ({ ...current, ...result.translations }))
-      const names = selected.filter(({ code }) => result.unavailable.includes(code)).map(({ lang }) => lang)
-      setMessage(names.length ? `Enter or review the text for ${names.join(', ')}.` : 'Translations are ready to review.')
-    } catch (error) {
-      setMessage(error.message)
-    } finally {
-      setBusy(false)
-    }
   }
 
   async function publish(event) {
@@ -112,13 +91,13 @@ export default function CustomizeRose({ dialog, onPreview }) {
           </label>
           <label className="field">Text language
             <select value={source} onChange={(event) => updatePhrase(text, event.target.value)}>
-              <option value="">Auto-detect</option>
-              {languages.filter(({ code }) => !manualCodes.has(code)).map(({ code, lang }) => <option key={code} value={code}>{lang}</option>)}
+              {languages.map(({ code, lang }) => <option key={code} value={code}>{lang}</option>)}
             </select>
           </label>
           <details className="settings-group">
             <summary>Rose languages <span>{codes.length} selected</span></summary>
             <div className="language-actions">
+              <button type="button" className="secondary" onClick={() => setCodes([source])}>Only original language</button>
               <button type="button" className="secondary" onClick={() => setCodes(defaultCodes)}>Indian + English</button>
               <button type="button" className="secondary" onClick={() => setCodes(languages.map(({ code }) => code))}>Select all</button>
               <button type="button" className="secondary" onClick={() => setCodes([])}>Clear</button>
@@ -129,15 +108,19 @@ export default function CustomizeRose({ dialog, onPreview }) {
               ))}
             </div>
           </details>
-          <button type="button" className="secondary translate" onClick={translate}>{preset ? 'Use built-in translations' : 'Translate with Google'}</button>
-          {!preset && <small>Translation sends your phrase to Google. You can also enter text manually.</small>}
+          {preset && <button type="button" className="secondary" onClick={() => {
+            setTranslations(presetTranslations())
+            setExpanded(true)
+            setMessage('Built-in translations restored.')
+          }}>Use built-in translations</button>}
+          {!preset && <small>Enter or paste the translation for each selected language. The original phrase is filled in automatically.</small>}
           <details className="settings-group" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-            <summary>Edit language text <span>{missing.length ? `${missing.length} missing` : ''}</span></summary>
+            <summary>Translations <span>{missing.length ? `${missing.length} missing` : ''}</span></summary>
             <div className="language-text">
               {selected.map(({ code, lang }) => (
                 <label className="field" key={code}>{lang}
                   <input dir="auto" maxLength={150} value={translations[code] || ''}
-                    placeholder={manualCodes.has(code) ? 'Enter manually' : 'Enter a spelling'}
+                    placeholder="Enter or paste translation"
                     onChange={(event) => setTranslations((current) => ({ ...current, [code]: event.target.value }))} />
                 </label>
               ))}
