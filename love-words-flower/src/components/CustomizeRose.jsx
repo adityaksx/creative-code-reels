@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import languages from '../utils/roseLanguages.json'
 import { defaultCodes, defaultPhrase, presetTranslations, roseRequest } from '../utils/roseDraft'
+import { defaultMusic } from '../../shared/music.mjs'
+import MusicClipPicker from './MusicClipPicker'
 import { DAMASK_COLORS } from '../utils/petalCoordinates'
 
 const colorLabels = { petals: 'Petals', center: 'Center', leaves: 'Leaves', stem: 'Stem', sepals: 'Sepals' }
 
-export default function CustomizeRose({ dialog, onPreview }) {
+export default function CustomizeRose({ dialog, onPreview, open, onClose }) {
+  const [music, setMusic] = useState(defaultMusic)
   const [name, setName] = useState('')
   const [caption, setCaption] = useState('')
   const [background, setBackground] = useState('')
@@ -25,7 +28,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
   const selected = languages.filter(({ code }) => codes.includes(code))
   const missing = selected.filter(({ code }) => !translations[code]?.trim())
 
-  useEffect(() => { setShare('') }, [name, caption, background, text, source, codes, translations, colors])
+  useEffect(() => { setShare('') }, [name, caption, background, text, source, codes, translations, colors, music])
 
   function updatePhrase(nextText, nextSource) {
     setText(nextText)
@@ -46,7 +49,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
       setMessage('Choose at least one language and enter text for each selected language.')
       return null
     }
-    return { name: name.trim(), text: text.trim(), codes, translations, colors, caption: caption.trim(), background: background || undefined, preset }
+    return { name: name.trim(), text: text.trim(), codes, translations, colors, caption: caption.trim(), background: background || undefined, preset, music }
   }
 
   async function publish(event) {
@@ -56,7 +59,8 @@ export default function CustomizeRose({ dialog, onPreview }) {
     setBusy(true)
     setMessage('')
     try {
-      const result = await roseRequest({ action: 'publish', ...rose })
+      const { track, start, length, file } = rose.music
+      const result = await roseRequest({ action: 'publish', ...rose, music: file ? defaultMusic : { track, start, length } })
       setShare(new URL(`/${result.id}`, location.origin).href)
       setMessage('Your public link expires in 3 days.')
     } catch (error) {
@@ -77,7 +81,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
   }
 
   return (
-    <dialog ref={dialog} className="customizer" aria-labelledby="customizer-title">
+    <dialog ref={dialog} onClose={onClose} className="customizer" aria-labelledby="customizer-title">
       <div className="dialog-head">
         <h2 id="customizer-title">Customize a rose</h2>
         <button className="icon-button" type="button" aria-label="Close customizer" onClick={() => dialog.current.close()}>×</button>
@@ -143,6 +147,7 @@ export default function CustomizeRose({ dialog, onPreview }) {
               onChange={(event) => setBackground(event.target.value)} />Background</label>
             {background && <button type="button" className="secondary" onClick={() => setBackground('')}>Reset background</button>}
           </div>
+          <MusicClipPicker music={music} onChange={setMusic} active={open && !busy} />
           <div className="dialog-actions">
             <button type="button" className="secondary" onClick={() => {
               const rose = draft()

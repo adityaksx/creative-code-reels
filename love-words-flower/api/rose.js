@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { clipLengths, lastClipStart, tracks } from '../shared/music.mjs'
 import { cleanText, colorKeys, languageByCode, lifetime, roseIdPattern, shortRoseIdPattern } from '../shared/rose.mjs'
 
 class RequestError extends Error {
@@ -67,6 +68,13 @@ async function publish(req, body) {
   if (background !== undefined && (typeof background !== 'string' || !/^#[\da-f]{6}$/i.test(background))) {
     throw new RequestError(400, 'Choose a valid background color.')
   }
+  const music = body.music
+  if (music !== undefined && (!music || typeof music.track !== 'string' ||
+      !Object.hasOwn(tracks, music.track) || !clipLengths.includes(music.length) ||
+      !Number.isInteger(music.start) || music.start < 0 ||
+      music.start > lastClipStart(tracks[music.track].duration, music.length))) {
+    throw new RequestError(400, 'Choose a track and a valid clip length and starting point.')
+  }
   const codes = validateCodes(body.codes)
   const colors = Object.fromEntries(colorKeys.map((key) => [key, body.colors?.[key]]))
   const translations = Object.fromEntries(codes.map((code) => [code, cleanText(body.translations?.[code], 150)]))
@@ -76,7 +84,9 @@ async function publish(req, body) {
   }
   await limit(req, 'publish', 8)
   const createdAt = Date.now()
-  return storeRose({ name, text, codes, colors, translations, caption, background, createdAt, expiresAt: createdAt + lifetime * 1000 })
+  return storeRose({ name, text, codes, colors, translations, caption, background,
+    music: music && { track: music.track, start: music.start, length: music.length },
+    createdAt, expiresAt: createdAt + lifetime * 1000 })
 }
 
 async function storeRose(rose) {

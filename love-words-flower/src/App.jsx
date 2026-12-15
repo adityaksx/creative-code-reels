@@ -8,6 +8,7 @@ import { entriesForRose, presetTranslations, roseRequest } from './utils/roseDra
 import Experience from './components/Experience'
 import CustomizeRose from './components/CustomizeRose'
 import RoseMusic from './components/RoseMusic'
+import { defaultMusic } from '../shared/music.mjs'
 
 const homeDescription = 'A rose made from “aditya” in 23 languages.'
 const home = { entries: flowerText, colors: DAMASK_COLORS, preset: true }
@@ -90,6 +91,7 @@ export default function App() {
   const [rotating, setRotating] = useState(false)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const dialog = useRef()
+  const [customizing, setCustomizing] = useState(false)
 
   useEffect(() => {
     if (!roseId) return undefined
@@ -122,7 +124,7 @@ export default function App() {
     <main className="rose-page" style={backgroundStyle(custom?.background)}>
       <header className="site-header">
         <div><h1>Apna Damask Rose</h1>{description && <p dir="auto">{description}</p>}</div>
-        <button type="button" onClick={() => dialog.current.showModal()}>Customize</button>
+        <button type="button" onClick={() => { dialog.current.showModal(); setCustomizing(true) }}>Customize</button>
       </header>
       <div className="stage">
         {rose ? <Scene key={preview ? 'preview' : 'page'} rose={rose} reduced={reduced} replay={replay} skip={skip} reset={reset} rotating={rotating} /> :
@@ -137,11 +139,11 @@ export default function App() {
           <button type="button" className="secondary" onClick={() => setSkip((value) => value + 1)}>Skip to bloom</button>
           <button type="button" className="secondary" aria-pressed={rotating} onClick={() => setRotating((value) => !value)}>Auto-rotate</button>
           <button type="button" className="secondary" onClick={() => setReset((value) => value + 1)}>Reset view</button>
-          <RoseMusic />
+          <RoseMusic selection={custom?.music || defaultMusic} active={!customizing} />
         </div>
         <p>Drag to rotate · Scroll or pinch to zoom</p>
       </footer>}
-      <CustomizeRose dialog={dialog} onPreview={setPreview} />
+      <CustomizeRose dialog={dialog} onPreview={setPreview} open={customizing} onClose={() => setCustomizing(false)} />
     </main>
   )
 }
