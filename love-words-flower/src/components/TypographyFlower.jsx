@@ -24,10 +24,13 @@ export default function TypographyFlower({ atlas, flower, uniforms }) {
   const [solid, glow] = useMemo(() => {
     const u = { ...uniforms, uMap: { value: atlas.texture }, uAtlasSize: { value: new THREE.Vector2(atlas.canvas.width, atlas.canvas.height) } }
     return [
-      new THREE.ShaderMaterial({ uniforms: u, vertexShader: solidVertex, fragmentShader: solidFragment, side: THREE.DoubleSide, alphaToCoverage: true }),
+      new THREE.ShaderMaterial({
+        uniforms: u, vertexShader: solidVertex, fragmentShader: solidFragment, side: THREE.DoubleSide,
+        transparent: true, forceSinglePass: true,
+      }),
       new THREE.ShaderMaterial({
         uniforms: u, vertexShader: glowVertex, fragmentShader: glowFragment, side: THREE.DoubleSide,
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        transparent: true, forceSinglePass: true, depthWrite: false,
       }),
     ]
   }, [uniforms, atlas])

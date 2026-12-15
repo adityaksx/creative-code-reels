@@ -1,8 +1,8 @@
 // Every sentence is one instanced quad. The vertex shader flies it along a curved path,
 // lands it on its petal/leaf/stem guide, unfolds it about its hinge, bends it onto the
 // surface, carries the head up the growing stem and lights it. Two passes share it:
-//   SOLID — the sentences themselves (alpha-to-coverage glyphs)
-//   GLOW  — a faint additive trail on sentences while they travel
+//   SOLID — the sentences themselves (alpha-masked glyphs)
+//   GLOW  — a faint glyph-shaped glow on sentences while they travel
 
 const vertex = /* glsl */ `
   attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge;
@@ -137,6 +137,10 @@ export const glowFragment = fragHead + /* glsl */ `
   void main() {
     if (vFly < 0.01 || vVis < 0.01) discard;
     float halo = texture2D(uMap, atlasUv(), 2.5).a;
-    gl_FragColor = vec4(vColor * halo * vFly * vVis * 0.35, 1.0);
+    float opacity = halo * vFly * vVis * 0.35;
+    // Empty atlas pixels must leave the transparent canvas untouched.
+    if (opacity < 0.01) discard;
+    gl_FragColor = vec4(vColor, opacity);
+    #include <colorspace_fragment>
   }
 `
