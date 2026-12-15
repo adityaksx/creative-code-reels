@@ -1,7 +1,6 @@
 # The language of love — a cinematic 3D typographic flower
 
-A peony-rose drawn entirely with sentences that mean "I love you" in 117 languages, each in its native script.
-About 23,000 sentences gather out of the dark. They form a tiny closed bud, which rises on a growing stem and opens layer by layer into a full bloom above a glossy black mirror. The whole sequence takes about 30 seconds.
+A peony-rose drawn from thousands of copies of **aditya**. The text gathers into a bud, rises on a growing stem, and opens layer by layer above a glossy black mirror. The sequence takes about 30 seconds.
 
 There is no flower mesh anywhere. Every petal, sepal, leaf, the stem and the spiral centre are sentence quads. The parametric surfaces in `src/utils/petalCoordinates.js` only tell sentences where to stand and are never rendered. Remove the text and nothing remains.
 
@@ -20,7 +19,7 @@ Dev-only URL helpers: `?seek=18&pause` freezes a moment, and `&view=radius,azimu
 
 ```
 src/
-  App.jsx                         fonts -> atlas -> flower guides -> <Experience>
+  App.jsx                         defines the flower text and initializes the scene
   components/
     Experience.jsx                scene, lights, fog, post-processing, master timeline
     TypographyFlower.jsx          all sentences: one instanced geometry, 2 draw calls
@@ -30,7 +29,7 @@ src/
   animations/growthTimeline.js    the 30 s GSAP timeline (flower + camera in one)
   shaders/wordShaders.js          flight, assembly, unfolding, bending, growth, sway, lighting
   utils/
-    languageData.json             117 verified translations
+    languageData.json             original translations used by the font builder
     petalCoordinates.js           invisible guides: stem, leaves, sepals, 72 phyllotaxis petals, spiral centre
     typographyPlacement.js        lays sentences end-to-end along guide lines, packs GPU attributes
     textAtlas.js / fonts.js       shaped multilingual glyph atlas from subsetted Noto fonts

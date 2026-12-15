@@ -6,7 +6,7 @@ Many of you asked for the code after copying it from the PDF didn't work (PDFs a
 
 ## 🌹 The language of love — [love-words-flower](./love-words-flower)
 
-A peony-rose made entirely of sentences that mean "I love you" in 117 languages, each in its own script. About 23,000 sentences gather out of the dark, form a bud, rise on a growing stem and bloom above a glossy black mirror. React Three Fiber + custom GLSL shaders, no images or 3D models.
+A peony-rose made from thousands of copies of **aditya**. The text forms a bud, rises on a growing stem, and blooms above a glossy black mirror. The animation uses React Three Fiber and custom GLSL shaders.
 
 ### Run it
 1. Install [Node.js](https://nodejs.org) 18 or newer.
