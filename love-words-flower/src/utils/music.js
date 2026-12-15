@@ -86,17 +86,21 @@ export function useClipPlayer({ src, start, length, active }) {
   }, [active, length, play, src, start])
 
   useEffect(() => {
-    if (!active || !src || !blocked) return
-    function retry() {
-      if (!manuallyPaused.current && audio.current.paused) play()
+    if (!active || !src) return
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+    function unlockAudio(event) {
+      const target = event.target
+      if (target instanceof Element && target.closest('[data-music-toggle], a')) return
+      if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return
+      if (event.type === 'pointerup' && event.pointerType === 'mouse') return
+      if (event.type === 'keydown' && (event.key === 'Escape' || event.repeat)) return
+      if (!manuallyPaused.current && audio.current?.paused) play()
     }
-    document.addEventListener('click', retry)
-    document.addEventListener('keydown', retry)
+    for (const event of events) window.addEventListener(event, unlockAudio, true)
     return () => {
-      document.removeEventListener('click', retry)
-      document.removeEventListener('keydown', retry)
+      for (const event of events) window.removeEventListener(event, unlockAudio, true)
     }
-  }, [active, blocked, play, src])
+  }, [active, play, src])
 
   const loopAtEnd = useCallback((player) => {
     if (!player.paused && player.currentTime >= end) player.currentTime = from

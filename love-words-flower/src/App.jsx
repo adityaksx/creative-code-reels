@@ -81,6 +81,7 @@ function Scene({ rose, reduced, replay, skip, reset, rotating }) {
 }
 
 export default function App() {
+  const homeHref = location.protocol === 'file:' ? location.pathname : '/'
   const roseId = location.protocol === 'file:' || location.pathname === '/index.html' ? '' : location.pathname.replace(/^\/|\/$/g, '')
   const [published, setPublished] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -123,7 +124,10 @@ export default function App() {
   return (
     <main className="rose-page" style={backgroundStyle(custom?.background)}>
       <header className="site-header">
-        <div><h1>Apna Damask Rose</h1>{description && <p dir="auto">{description}</p>}</div>
+        <div>
+          <h1><a href={homeHref}>Apna Damask Rose</a></h1>
+          {description && <p dir="auto">{description}</p>}
+        </div>
         <button type="button" onClick={() => { dialog.current.showModal(); setCustomizing(true) }}>Customize</button>
       </header>
       <div className="stage">

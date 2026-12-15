@@ -91,7 +91,7 @@ export default function MusicClipPicker({ music, onChange, active }) {
           <time>{formatTime(time)}</time> <span dir="auto">{caption}</span>
         </button>)}
       </div>}
-      <button type="button" className="secondary" disabled={!player.duration} onClick={player.toggle}>
+      <button type="button" data-music-toggle className="secondary" disabled={!player.duration} onClick={player.toggle}>
         {player.playing ? 'Pause clip' : player.blocked ? 'Tap to play clip' : 'Play clip'}
       </button>
       {(message || player.error) && <p role="status">{message || player.error}</p>}

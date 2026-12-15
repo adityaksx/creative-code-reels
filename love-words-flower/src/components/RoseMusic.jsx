@@ -7,7 +7,7 @@ export default function RoseMusic({ selection, active }) {
 
   return (
     <div className="rose-music">
-      <button type="button" className="secondary" onClick={player.toggle}>{player.playing ? 'Pause music' : player.blocked ? 'Tap to play music' : 'Play music'}</button>
+      <button type="button" data-music-toggle className={player.blocked ? undefined : 'secondary'} onClick={player.toggle}>{player.playing ? 'Pause music' : player.blocked ? 'Tap to play music' : 'Play music'}</button>
       {lyric && <p className="playing-lyric" dir="auto">{lyric.caption}</p>}
       {player.error && <p role="status" className="music-error">{player.error}</p>}
       <audio {...player.audioProps} />
